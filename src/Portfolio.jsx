@@ -17,8 +17,9 @@ const styles = `
     --gold: #8B6F47;
     --gold-light: #A8926D;
     --gold-dim: rgba(139,111,71,0.08);
-    --white: #2C2C2C;
-    --muted: #8B8680;
+    --white: #1A1A1A;
+    --muted: #6B6B66;
+    --header: #2F5A4F;
     --font-display: 'Cormorant Garamond', serif;
     --font-body: 'Syne', sans-serif;
   }
@@ -30,6 +31,7 @@ const styles = `
     color: var(--white);
     font-family: var(--font-body);
     font-size: 15px;
+    font-weight: 500;
     line-height: 1.6;
     overflow-x: hidden;
     min-height: 100vh;
@@ -63,22 +65,24 @@ const styles = `
     justify-content: space-between;
     padding: 24px 48px;
     transition: background 0.4s, backdrop-filter 0.4s;
+    background: linear-gradient(135deg, var(--header) 0%, #3D6B60 100%);
   }
   nav.scrolled {
-    background: rgba(245,240,232,0.95);
+    background: linear-gradient(135deg, var(--header) 0%, #3D6B60 100%);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 2px 20px rgba(139,111,71,0.08);
+    border-bottom: none;
+    box-shadow: 0 4px 20px rgba(47,90,79,0.15);
   }
   .nav-logo {
     font-family: var(--font-display);
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--white);
+    font-size: 28px;
+    font-weight: 700;
+    color: #FAFAF7;
     letter-spacing: 0.02em;
     text-decoration: none;
+    text-transform: uppercase;
   }
-  .nav-logo span { color: var(--gold); }
+  .nav-logo span { color: #FFC857; font-style: italic; }
   .nav-links {
     display: flex;
     gap: 36px;
@@ -86,14 +90,14 @@ const styles = `
   }
   .nav-links a {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: rgba(250,250,247,0.85);
     text-decoration: none;
     transition: color 0.2s;
   }
-  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover { color: #FFC857; }
 
   /* HERO */
   .hero {
@@ -157,7 +161,7 @@ const styles = `
   .hero-title {
     font-family: var(--font-display);
     font-size: clamp(64px, 9vw, 130px);
-    font-weight: 300;
+    font-weight: 700;
     line-height: 0.92;
     letter-spacing: -0.01em;
     color: var(--white);
@@ -317,12 +321,12 @@ const styles = `
   .section-title {
     font-family: var(--font-display);
     font-size: clamp(42px, 5vw, 72px);
-    font-weight: 300;
+    font-weight: 700;
     line-height: 1.05;
     color: var(--white);
     margin-bottom: 24px;
   }
-  .section-title em { font-style: italic; color: var(--gold); }
+  .section-title em { font-style: italic; color: var(--header); }
 
   /* SERVICES */
   .services-grid {
@@ -374,13 +378,14 @@ const styles = `
   .service-name {
     font-family: var(--font-display);
     font-size: 26px;
-    font-weight: 400;
+    font-weight: 700;
     color: var(--white);
     margin-bottom: 16px;
     line-height: 1.2;
   }
   .service-desc {
     font-size: 13px;
+    font-weight: 500;
     color: var(--muted);
     line-height: 1.7;
     margin-bottom: 24px;
@@ -468,12 +473,13 @@ const styles = `
   .work-title {
     font-family: var(--font-display);
     font-size: 22px;
-    font-weight: 400;
+    font-weight: 700;
     color: var(--white);
     margin-bottom: 8px;
   }
   .work-desc {
     font-size: 12px;
+    font-weight: 500;
     color: var(--muted);
   }
   .work-badge {
@@ -499,14 +505,15 @@ const styles = `
   .about-text {
     font-family: var(--font-display);
     font-size: 22px;
-    font-weight: 300;
+    font-weight: 700;
     line-height: 1.6;
     color: var(--white);
     margin-bottom: 32px;
   }
-  .about-text em { font-style: italic; color: var(--gold); }
+  .about-text em { font-style: italic; color: var(--header); }
   .about-body {
     font-size: 14px;
+    font-weight: 500;
     color: var(--muted);
     line-height: 1.8;
     margin-bottom: 40px;
@@ -649,12 +656,12 @@ const styles = `
   .contact-big {
     font-family: var(--font-display);
     font-size: clamp(48px, 6vw, 88px);
-    font-weight: 300;
+    font-weight: 700;
     line-height: 1;
     color: var(--white);
     margin-bottom: 32px;
   }
-  .contact-big em { color: var(--gold); font-style: italic; }
+  .contact-big em { color: var(--header); font-style: italic; }
   .contact-links {
     display: flex;
     flex-direction: column;
@@ -873,7 +880,7 @@ export default function Portfolio() {
 
       {/* NAV */}
       <nav className={scrolled ? "scrolled" : ""}>
-        <a href="#" className="nav-logo">Anudeep<span>.</span></a>
+        <a href="#" className="nav-logo">Web<span>Kitchen</span></a>
         <ul className="nav-links">
           {["Services", "Work", "About", "Pricing", "Contact"].map(l => (
             <li key={l}><a href={`#${l.toLowerCase()}`}>{l}</a></li>
@@ -1081,7 +1088,7 @@ export default function Portfolio() {
       {/* FOOTER */}
       <footer>
         <div className="footer-copy">
-          © 2026 <span>Anudeep Noris</span> · All rights reserved
+          © 2026 <span>WebKitchen</span> · Cooking up beautiful websites
         </div>
         <a href="#home" className="footer-back">↑ Back to top</a>
       </footer>
