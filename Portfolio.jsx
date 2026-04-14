@@ -1031,7 +1031,7 @@ export default function Portfolio() {
             <a className="contact-link" href="https://wa.me/91XXXXXXXXXX">
               <div>
                 <div className="cl-label">WhatsApp</div>
-                <div className="cl-value">+91 90522 50093</div>
+                <div className="cl-value">+91 90522 50095</div>
               </div>
               <div className="cl-arrow">↗</div>
             </a>

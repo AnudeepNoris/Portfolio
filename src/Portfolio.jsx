@@ -196,7 +196,7 @@ const styles = `
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--gold);
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
     color: var(--black);
     font-family: var(--font-body);
     font-size: 12px;
@@ -205,13 +205,14 @@ const styles = `
     text-transform: uppercase;
     padding: 16px 32px;
     text-decoration: none;
-    transition: all 0.3s;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    box-shadow: 0 10px 30px rgba(198,150,58,0.15);
   }
   .btn-primary:hover {
-    background: var(--gold-light);
-    transform: translateY(-2px);
-    box-shadow: 0 20px 40px rgba(198,150,58,0.25);
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+    transform: translateY(-4px);
+    box-shadow: 0 25px 50px rgba(198,150,58,0.35);
   }
 
   .btn-ghost {
@@ -331,24 +332,30 @@ const styles = `
     margin-top: 64px;
   }
   .service-card {
-    background: var(--charcoal);
+    background: linear-gradient(135deg, var(--charcoal) 0%, rgba(22,22,22,0.8) 100%);
     padding: 48px 40px;
     position: relative;
     overflow: hidden;
-    transition: background 0.3s;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
     cursor: default;
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
   }
   .service-card::before {
     content: '';
     position: absolute;
     bottom: 0; left: 0;
-    width: 100%; height: 2px;
-    background: var(--gold);
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
   }
-  .service-card:hover { background: var(--card); }
+  .service-card:hover { 
+    background: linear-gradient(135deg, rgba(22,22,22,0.95) 0%, var(--card) 100%);
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(198,150,58,0.15);
+  }
   .service-card:hover::before { transform: scaleX(1); }
   .service-num {
     font-family: var(--font-display);
@@ -399,15 +406,21 @@ const styles = `
   .work-card {
     position: relative;
     overflow: hidden;
-    background: var(--card);
+    background: linear-gradient(135deg, var(--card) 0%, rgba(22,22,22,0.8) 100%);
     border: 1px solid var(--border);
-    transition: border-color 0.3s;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
     cursor: pointer;
+    border-radius: 2px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
   }
   .work-card:first-child {
     grid-row: span 2;
   }
-  .work-card:hover { border-color: var(--gold); }
+  .work-card:hover { 
+    border-color: var(--gold);
+    box-shadow: 0 20px 50px rgba(198,150,58,0.15);
+    transform: translateY(-4px);
+  }
   .work-visual {
     width: 100%;
     aspect-ratio: 16/9;
@@ -535,19 +548,26 @@ const styles = `
     margin-top: 64px;
   }
   .price-card {
-    background: var(--card);
+    background: linear-gradient(135deg, var(--card) 0%, rgba(22,22,22,0.7) 100%);
     border: 1px solid var(--border);
     padding: 40px 32px;
     position: relative;
-    transition: border-color 0.3s, transform 0.3s;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    border-radius: 4px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
   }
   .price-card.featured {
-    border-color: var(--gold);
-    background: var(--charcoal);
+    border: 2px solid var(--gold);
+    background: linear-gradient(135deg, var(--charcoal) 0%, rgba(17,17,17,0.9) 100%);
+    box-shadow: 0 16px 40px rgba(198,150,58,0.2);
   }
   .price-card:hover {
     border-color: var(--gold);
-    transform: translateY(-4px);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 50px rgba(198,150,58,0.2);
+  }
+  .price-card.featured:hover {
+    box-shadow: 0 24px 60px rgba(198,150,58,0.3);
   }
   .featured-badge {
     position: absolute;
@@ -640,15 +660,16 @@ const styles = `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--border);
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(34,34,34,0.5);
     text-decoration: none;
-    transition: all 0.2s;
+    transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
     group: true;
   }
-  .contact-link:first-child { border-top: 1px solid var(--border); }
+  .contact-link:first-child { border-top: 1px solid rgba(34,34,34,0.5); }
+  .contact-link:hover { transform: translateX(8px); }
   .contact-link:hover .cl-label { color: var(--gold); }
-  .contact-link:hover .cl-arrow { transform: translate(4px, -4px); }
+  .contact-link:hover .cl-arrow { transform: translate(8px, -4px); }
   .cl-label {
     font-size: 13px;
     font-weight: 600;
@@ -854,7 +875,7 @@ export default function Portfolio() {
             <li key={l}><a href={`#${l.toLowerCase()}`}>{l}</a></li>
           ))}
         </ul>
-        <a href="https://wa.me/91XXXXXXXXXX" className="btn-primary" style={{fontSize:'11px',padding:'12px 24px'}}>
+        <a href="https://wa.me/919052250093" className="btn-primary" style={{fontSize:'11px',padding:'12px 24px'}}>
           WhatsApp ↗
         </a>
       </nav>
@@ -1028,24 +1049,17 @@ export default function Portfolio() {
             </p>
           </div>
           <div className="contact-links fade-in">
-            <a className="contact-link" href="https://wa.me/91XXXXXXXXXX">
+            <a className="contact-link" href="https://wa.me/919052250093">
               <div>
                 <div className="cl-label">WhatsApp</div>
-                <div className="cl-value">+91 XXXXX XXXXX</div>
+                <div className="cl-value">+91 9052 250 093</div>
               </div>
               <div className="cl-arrow">↗</div>
             </a>
-            <a className="contact-link" href="mailto:anudeep@email.com">
+            <a className="contact-link" href="mailto:norisanudeep2010@gmail.com">
               <div>
                 <div className="cl-label">Email</div>
-                <div className="cl-value">anudeep@email.com</div>
-              </div>
-              <div className="cl-arrow">↗</div>
-            </a>
-            <a className="contact-link" href="https://github.com/AnudeepNoris">
-              <div>
-                <div className="cl-label">GitHub</div>
-                <div className="cl-value">AnudeepNoris</div>
+                <div className="cl-value">norisanudeep2010@gmail.com</div>
               </div>
               <div className="cl-arrow">↗</div>
             </a>
