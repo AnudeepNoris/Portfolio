@@ -108,14 +108,17 @@ const styles = `
     padding: 0 48px 80px;
     position: relative;
     overflow: hidden;
+    background: 
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%238B6F47' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+      linear-gradient(135deg, #F5F0E8 0%, #F9F5ED 100%);
   }
 
   .hero-bg {
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(139,111,71,0.06) 0%, transparent 70%),
-      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(139,111,71,0.04) 0%, transparent 60%);
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(139,111,71,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(139,111,71,0.05) 0%, transparent 60%);
   }
 
   .hero-line {
@@ -299,7 +302,20 @@ const styles = `
   }
 
   /* SECTIONS */
-  section { padding: 120px 48px; }
+  section { 
+    padding: 120px 48px; 
+    position: relative;
+    background-size: 60px 60px;
+  }
+  section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='40' fill='none' stroke='%238B6F47' stroke-width='0.5' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
 
   .section-label {
     display: flex;
@@ -311,6 +327,8 @@ const styles = `
     text-transform: uppercase;
     color: var(--gold);
     margin-bottom: 48px;
+    position: relative;
+    z-index: 1;
   }
   .section-label::before {
     content: '';
@@ -325,6 +343,8 @@ const styles = `
     line-height: 1.05;
     color: var(--white);
     margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
   }
   .section-title em { font-style: italic; color: var(--header); }
 
@@ -336,9 +356,13 @@ const styles = `
     background: var(--border);
     border: 1px solid var(--border);
     margin-top: 64px;
+    position: relative;
+    z-index: 1;
   }
   .service-card {
-    background: linear-gradient(135deg, #FAFAF7 0%, #F9F5ED 100%);
+    background: linear-gradient(135deg, #FAFAF7 0%, #F9F5ED 100%),
+      url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='50' y='50' font-size='80' fill='%238B6F47' opacity='0.02' text-anchor='middle' dominant-baseline='middle'%3E%3C%3E%3C/text%3E%3C/svg%3E");
+    background-size: auto, 200px 200px;
     padding: 48px 40px;
     position: relative;
     overflow: hidden;
@@ -351,6 +375,14 @@ const styles = `
   .service-card::before {
     content: '';
     position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(139,111,71,0.02) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
     bottom: 0; left: 0;
     width: 100%; height: 3px;
     background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
@@ -359,12 +391,14 @@ const styles = `
     transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
   }
   .service-card:hover { 
-    background: linear-gradient(135deg, #F9F5ED 0%, #F3EAE0 100%);
+    background: linear-gradient(135deg, #F9F5ED 0%, #F3EAE0 100%),
+      url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='50' y='50' font-size='80' fill='%238B6F47' opacity='0.04' text-anchor='middle' dominant-baseline='middle'%3E%3C%3E%3C/text%3E%3C/svg%3E");
+    background-size: auto, 200px 200px;
     transform: translateY(-8px);
     box-shadow: 0 16px 40px rgba(139,111,71,0.12);
     border-color: rgba(139,111,71,0.2);
   }
-  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover::after { transform: scaleX(1); }
   .service-num {
     font-family: var(--font-display);
     font-size: 56px;
@@ -411,11 +445,15 @@ const styles = `
     grid-template-columns: 1fr 1fr;
     gap: 24px;
     margin-top: 64px;
+    position: relative;
+    z-index: 1;
   }
   .work-card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #FAFAF7 0%, #F9F5ED 100%);
+    background: linear-gradient(135deg, #FAFAF7 0%, #F9F5ED 100%),
+      url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h120v120H0z' fill='%238B6F47' opacity='0.01'/%3E%3Cline x1='0' y1='0' x2='120' y2='120' stroke='%238B6F47' stroke-width='0.5' opacity='0.05'/%3E%3Cline x1='120' y1='0' x2='0' y2='120' stroke='%238B6F47' stroke-width='0.5' opacity='0.05'/%3E%3C/svg%3E");
+    background-size: auto, 240px 240px;
     border: 1px solid rgba(139,111,71,0.12);
     transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
     cursor: pointer;
@@ -442,12 +480,13 @@ const styles = `
     color: var(--muted);
     position: relative;
     overflow: hidden;
+    background: linear-gradient(135deg, rgba(139,111,71,0.05), rgba(139,111,71,0.02));
   }
   .work-card:first-child .work-visual { aspect-ratio: 4/5; }
   .work-visual-bg {
     position: absolute;
     inset: 0;
-    opacity: 0.15;
+    opacity: 0.2;
     background-size: cover;
     background-position: center;
     transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
@@ -501,6 +540,8 @@ const styles = `
     gap: 80px;
     align-items: start;
     margin-top: 64px;
+    position: relative;
+    z-index: 1;
   }
   .about-text {
     font-family: var(--font-display);
@@ -557,9 +598,13 @@ const styles = `
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
     margin-top: 64px;
+    position: relative;
+    z-index: 1;
   }
   .price-card {
-    background: linear-gradient(135deg, #FAFAF7 0%, #F9F5ED 100%);
+    background: linear-gradient(135deg, #FAFAF7 0%, #F9F5ED 100%),
+      url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='30' fill='%238B6F47' opacity='0.02'/%3E%3C/svg%3E");
+    background-size: auto, 300px 300px;
     border: 1px solid rgba(139,111,71,0.1);
     padding: 40px 32px;
     position: relative;
@@ -569,7 +614,9 @@ const styles = `
   }
   .price-card.featured {
     border: 2px solid var(--gold);
-    background: linear-gradient(135deg, #F3EAE0 0%, #FAFAF7 100%);
+    background: linear-gradient(135deg, #F3EAE0 0%, #FAFAF7 100%),
+      url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='30' fill='%238B6F47' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: auto, 300px 300px;
     box-shadow: 0 12px 32px rgba(139,111,71,0.15);
   }
   .price-card:hover {
@@ -643,7 +690,9 @@ const styles = `
 
   /* CONTACT */
   .contact-section {
-    background: linear-gradient(135deg, #EFE8DC 0%, #F9F5ED 100%);
+    background: linear-gradient(135deg, #EFE8DC 0%, #F9F5ED 100%),
+      url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%238B6F47' opacity='0.02'%3E%3Ccircle cx='50' cy='50' r='20'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 400px 400px;
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
   }
@@ -652,6 +701,8 @@ const styles = `
     grid-template-columns: 1fr 1fr;
     gap: 80px;
     align-items: center;
+    position: relative;
+    z-index: 1;
   }
   .contact-big {
     font-family: var(--font-display);
@@ -676,11 +727,17 @@ const styles = `
     text-decoration: none;
     transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
     group: true;
+    position: relative;
+    z-index: 1;
   }
   .contact-link:first-child { border-top: 1px solid rgba(34,34,34,0.5); }
-  .contact-link:hover { transform: translateX(8px); }
-  .contact-link:hover .cl-label { color: var(--gold); }
-  .contact-link:hover .cl-arrow { transform: translate(8px, -4px); }
+  .contact-link:hover { 
+    transform: translateX(8px);
+    background: linear-gradient(90deg, rgba(139,111,71,0.02) 0%, transparent 100%);
+    padding-left: 12px;
+  }
+  .contact-link:hover .cl-label { color: var(--gold); font-weight: 700; }
+  .contact-link:hover .cl-arrow { transform: translate(12px, -4px); }
   .cl-label {
     font-size: 13px;
     font-weight: 600;
