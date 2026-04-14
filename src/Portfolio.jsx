@@ -1,0 +1,1072 @@
+import { useState, useEffect, useRef } from "react";
+
+const FONTS = `
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;500;600;700;800&display=swap');
+`;
+
+const styles = `
+  ${FONTS}
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #080808;
+    --charcoal: #111111;
+    --card: #161616;
+    --border: #222222;
+    --gold: #C6963A;
+    --gold-light: #E8B94F;
+    --gold-dim: rgba(198,150,58,0.15);
+    --white: #F7F2EA;
+    --muted: #888880;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--gold); color: var(--black); }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 48px;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(8,8,8,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.02em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(198,150,58,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(198,150,58,0.05) 0%, transparent 60%);
+  }
+
+  .hero-line {
+    position: absolute;
+    top: 0; right: 160px;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--border) 20%, var(--border) 80%, transparent);
+    opacity: 0.6;
+  }
+
+  .hero-index {
+    position: absolute;
+    top: 50%;
+    right: 48px;
+    transform: translateY(-50%);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    writing-mode: vertical-rl;
+    text-transform: uppercase;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(64px, 9vw, 130px);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-title .line { overflow: hidden; display: block; }
+  .hero-title .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(100%);
+    animation: slideUp 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+  }
+  .hero-title .word:nth-child(1) { animation-delay: 0.3s; }
+  .hero-title .word:nth-child(2) { animation-delay: 0.45s; }
+  .hero-italic { font-style: italic; color: var(--gold); }
+
+  .hero-sub {
+    max-width: 480px;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+    margin-bottom: 48px;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.9s forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gold);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px 32px;
+    text-decoration: none;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px rgba(198,150,58,0.25);
+  }
+
+  .btn-ghost {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost::after {
+    content: '→';
+    transition: transform 0.2s;
+  }
+  .btn-ghost:hover::after { transform: translateX(4px); }
+
+  .hero-stats {
+    position: absolute;
+    bottom: 80px;
+    right: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0;
+    overflow: hidden;
+    background: var(--charcoal);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 0 32px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .marquee-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+
+  /* SECTIONS */
+  section { padding: 120px 48px; }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 48px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(42px, 5vw, 72px);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 64px;
+  }
+  .service-card {
+    background: var(--charcoal);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .service-card:hover { background: var(--card); }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-num {
+    font-family: var(--font-display);
+    font-size: 56px;
+    font-weight: 300;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 24px;
+    transition: color 0.3s;
+  }
+  .service-card:hover .service-num { color: var(--gold-dim); }
+  .service-name {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  .service-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+  .service-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(198,150,58,0.3);
+    padding: 4px 10px;
+  }
+
+  /* WORK */
+  .work-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 64px;
+  }
+  .work-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+    cursor: pointer;
+  }
+  .work-card:first-child {
+    grid-row: span 2;
+  }
+  .work-card:hover { border-color: var(--gold); }
+  .work-visual {
+    width: 100%;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-style: italic;
+    color: var(--muted);
+    position: relative;
+    overflow: hidden;
+  }
+  .work-card:first-child .work-visual { aspect-ratio: 4/5; }
+  .work-visual-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+  }
+  .work-card:hover .work-visual-bg { transform: scale(1.05); }
+  .work-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8,8,8,0.8) 0%, transparent 50%);
+  }
+  .work-info {
+    padding: 24px;
+    position: relative;
+  }
+  .work-category {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .work-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .work-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .work-badge {
+    position: absolute;
+    top: 24px; right: 24px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: var(--gold);
+    color: var(--black);
+    padding: 4px 10px;
+  }
+
+  /* ABOUT */
+  .about-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+    margin-top: 64px;
+  }
+  .about-text {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+  .about-text em { font-style: italic; color: var(--gold); }
+  .about-body {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+  .about-right { padding-top: 8px; }
+  .skill-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .skill-row:first-child { border-top: 1px solid var(--border); }
+  .skill-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+  .skill-bar {
+    width: 140px;
+    height: 2px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .skill-fill {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: var(--gold);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.2s cubic-bezier(0.16,1,0.3,1);
+  }
+  .skill-fill.animate { transform: scaleX(1); }
+
+  /* PRICING */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+  }
+  .price-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px 32px;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .price-card.featured {
+    border-color: var(--gold);
+    background: var(--charcoal);
+  }
+  .price-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+  }
+  .featured-badge {
+    position: absolute;
+    top: -1px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--gold);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 16px;
+    white-space: nowrap;
+  }
+  .price-tier {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .price-amount {
+    font-family: var(--font-display);
+    font-size: 52px;
+    font-weight: 300;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .price-amount span {
+    font-size: 20px;
+    color: var(--muted);
+  }
+  .price-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .price-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .price-features li {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .price-features li::before {
+    content: '✦';
+    color: var(--gold);
+    font-size: 8px;
+    flex-shrink: 0;
+  }
+
+  /* CONTACT */
+  .contact-section {
+    background: var(--charcoal);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .contact-big {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 6vw, 88px);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 32px;
+  }
+  .contact-big em { color: var(--gold); font-style: italic; }
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    transition: all 0.2s;
+    group: true;
+  }
+  .contact-link:first-child { border-top: 1px solid var(--border); }
+  .contact-link:hover .cl-label { color: var(--gold); }
+  .contact-link:hover .cl-arrow { transform: translate(4px, -4px); }
+  .cl-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--white);
+    transition: color 0.2s;
+  }
+  .cl-value {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .cl-arrow {
+    color: var(--gold);
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 32px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+  }
+  .footer-copy {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-copy span { color: var(--gold); }
+  .footer-back {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s;
+  }
+  .footer-back:hover { color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(100%); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 0 24px 60px; }
+    .hero-stats { display: none; }
+    .hero-line { display: none; }
+    section { padding: 80px 24px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .work-grid { grid-template-columns: 1fr; }
+    .work-card:first-child { grid-row: span 1; }
+    .about-layout { grid-template-columns: 1fr; gap: 48px; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .contact-inner { grid-template-columns: 1fr; gap: 40px; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+`;
+
+const services = [
+  {
+    num: "01",
+    name: "Restaurant & Café Websites",
+    desc: "Full online presence for food businesses — menu, gallery, reservations, WhatsApp integration. Built to convert hungry visitors into customers.",
+    tags: ["Menu", "Gallery", "Location", "WhatsApp"]
+  },
+  {
+    num: "02",
+    name: "Retail & Shop Pages",
+    desc: "Product showcases, store timings, and contact pages for local shops. Clean, fast, and mobile-first — because your customers use phones.",
+    tags: ["Products", "Hours", "Maps", "Mobile"]
+  },
+  {
+    num: "03",
+    name: "Clinics & Services",
+    desc: "Professional websites for doctors, consultants, and service businesses. Build trust before a customer ever walks through your door.",
+    tags: ["Appointments", "Services", "About", "Reviews"]
+  }
+];
+
+const works = [
+  {
+    title: "Terrace Grill Hyderabad",
+    category: "Restaurant Website",
+    desc: "Menu, gallery, and catering inquiry — driving footfall from Google.",
+    badge: "Demo",
+    gradient: "linear-gradient(135deg, #1a0a00 0%, #3d1f00 100%)"
+  },
+  {
+    title: "Indian Bazaar",
+    category: "Retail Shop",
+    desc: "Product catalogue and store info for ECIL's go-to home store.",
+    badge: "Concept",
+    gradient: "linear-gradient(135deg, #001a0a 0%, #003d1f 100%)"
+  },
+  {
+    title: "Local Clinic Portal",
+    category: "Healthcare",
+    desc: "Appointment booking and doctor profile for a neighbourhood clinic.",
+    badge: "Demo",
+    gradient: "linear-gradient(135deg, #00001a 0%, #00003d 100%)"
+  }
+];
+
+const skills = [
+  { name: "React + Vite", level: 0.9 },
+  { name: "Spring Boot API", level: 0.85 },
+  { name: "PostgreSQL", level: 0.8 },
+  { name: "Tailwind CSS", level: 0.88 },
+  { name: "Deployment (Vercel)", level: 0.92 },
+];
+
+const pricing = [
+  {
+    tier: "Starter",
+    amount: "₹8,000",
+    desc: "Perfect for shops and small businesses getting online.",
+    features: ["Single page website", "Mobile responsive", "Google Maps embed", "WhatsApp button", "1 month support"]
+  },
+  {
+    tier: "Business",
+    amount: "₹14,000",
+    desc: "The complete package for restaurants and service businesses.",
+    features: ["Up to 5 pages", "Menu / product showcase", "Gallery with photos", "Contact & inquiry form", "3 months support", "SEO basics"],
+    featured: true
+  },
+  {
+    tier: "Premium",
+    amount: "₹22,000",
+    desc: "Full custom solution with admin panel and ongoing care.",
+    features: ["Custom design", "Admin dashboard", "Blog or updates section", "Performance optimized", "6 months support", "Hosting setup"]
+  }
+];
+
+const marqueeItems = [
+  "Restaurant Websites", "Retail Shops", "Clinics", "React Development",
+  "Spring Boot APIs", "PostgreSQL", "Vercel Hosting", "Mobile First",
+  "Hyderabad Based", "Fast Delivery"
+];
+
+export default function Portfolio() {
+  const [scrolled, setScrolled] = useState(false);
+  const skillsRef = useRef(null);
+  const [skillsVisible, setSkillsVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 60);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add("visible");
+          if (e.target === skillsRef.current) setSkillsVisible(true);
+        }
+      }),
+      { threshold: 0.15 }
+    );
+    document.querySelectorAll(".fade-in").forEach(el => observer.observe(el));
+    if (skillsRef.current) observer.observe(skillsRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <style>{styles}</style>
+
+      {/* NAV */}
+      <nav className={scrolled ? "scrolled" : ""}>
+        <a href="#" className="nav-logo">Anudeep<span>.</span></a>
+        <ul className="nav-links">
+          {["Services", "Work", "About", "Pricing", "Contact"].map(l => (
+            <li key={l}><a href={`#${l.toLowerCase()}`}>{l}</a></li>
+          ))}
+        </ul>
+        <a href="https://wa.me/91XXXXXXXXXX" className="btn-primary" style={{fontSize:'11px',padding:'12px 24px'}}>
+          WhatsApp ↗
+        </a>
+      </nav>
+
+      {/* HERO */}
+      <section className="hero" id="home">
+        <div className="hero-bg" />
+        <div className="hero-line" />
+        <div className="hero-index">Hyderabad · Full Stack Developer</div>
+
+        <div className="hero-tag">Available for projects</div>
+
+        <h1 className="hero-title">
+          <span className="line">
+            <span className="word">Your Business,</span>
+          </span>
+          <span className="line">
+            <span className="word hero-italic">Online.</span>
+          </span>
+        </h1>
+
+        <p className="hero-sub">
+          I build fast, beautiful websites for local businesses in Hyderabad —
+          restaurants, shops, clinics. No bloated agencies. Direct, personal, delivered in 2 weeks.
+        </p>
+
+        <div className="hero-actions">
+          <a href="#contact" className="btn-primary">Start a Project ↗</a>
+          <a href="#work" className="btn-ghost">See my work</a>
+        </div>
+
+        <div className="hero-stats">
+          <div className="stat">
+            <div className="stat-num">4+</div>
+            <div className="stat-label">Years Building</div>
+          </div>
+          <div className="stat">
+            <div className="stat-num">2wk</div>
+            <div className="stat-label">Avg Delivery</div>
+          </div>
+        </div>
+      </section>
+
+      {/* MARQUEE */}
+      <div className="marquee-section">
+        <div className="marquee-track">
+          {[...marqueeItems, ...marqueeItems].map((item, i) => (
+            <div className="marquee-item" key={i}>
+              <div className="marquee-dot" />
+              {item}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* SERVICES */}
+      <section id="services">
+        <div className="section-label fade-in">What I Do</div>
+        <h2 className="section-title fade-in">
+          Built for <em>local</em><br />businesses
+        </h2>
+        <div className="services-grid fade-in">
+          {services.map((s, i) => (
+            <div className="service-card" key={i}>
+              <div className="service-num">{s.num}</div>
+              <div className="service-name">{s.name}</div>
+              <div className="service-desc">{s.desc}</div>
+              <div className="service-tags">
+                {s.tags.map(t => <span className="tag" key={t}>{t}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* WORK */}
+      <section id="work" style={{background: 'var(--charcoal)', borderTop:'1px solid var(--border)', borderBottom:'1px solid var(--border)'}}>
+        <div className="section-label fade-in">Portfolio</div>
+        <h2 className="section-title fade-in">
+          Recent <em>work</em>
+        </h2>
+        <div className="work-grid fade-in">
+          {works.map((w, i) => (
+            <div className="work-card" key={i}>
+              <div className="work-visual">
+                <div className="work-visual-bg" style={{background: w.gradient, opacity: 1}} />
+                <div className="work-overlay" />
+              </div>
+              <div className="work-info">
+                <div className="work-category">{w.category}</div>
+                <div className="work-title">{w.title}</div>
+                <div className="work-desc">{w.desc}</div>
+                <div className="work-badge">{w.badge}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section id="about">
+        <div className="section-label fade-in">About Me</div>
+        <div className="about-layout">
+          <div>
+            <p className="about-text fade-in">
+              I'm Anudeep — a full-stack developer from <em>Hyderabad</em> with 4 years building large-scale software.
+            </p>
+            <p className="about-body fade-in">
+              I work on enterprise-grade applications at a government IT role — the kind of software that handles thousands of records daily and can't afford to break. That discipline is what I bring to every website I build.
+              <br /><br />
+              When I build your business website, you get the same attention to detail — fast, reliable, mobile-first, and built to last. No cookie-cutter templates. No disappearing after delivery.
+            </p>
+            <a href="#contact" className="btn-primary fade-in" style={{display:'inline-flex'}}>
+              Let's Talk ↗
+            </a>
+          </div>
+          <div className="about-right" ref={skillsRef}>
+            {skills.map((s, i) => (
+              <div className="skill-row" key={i}>
+                <span className="skill-name">{s.name}</span>
+                <div className="skill-bar">
+                  <div
+                    className={`skill-fill ${skillsVisible ? 'animate' : ''}`}
+                    style={{
+                      width: `${s.level * 100}%`,
+                      transitionDelay: `${i * 0.1}s`
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PRICING */}
+      <section id="pricing" style={{background:'var(--charcoal)', borderTop:'1px solid var(--border)', borderBottom:'1px solid var(--border)'}}>
+        <div className="section-label fade-in">Investment</div>
+        <h2 className="section-title fade-in">
+          Simple, honest <em>pricing</em>
+        </h2>
+        <div className="pricing-grid fade-in">
+          {pricing.map((p, i) => (
+            <div className={`price-card ${p.featured ? 'featured' : ''}`} key={i}>
+              {p.featured && <div className="featured-badge">Most Popular</div>}
+              <div className="price-tier">{p.tier}</div>
+              <div className="price-amount">{p.amount}</div>
+              <div className="price-desc">{p.desc}</div>
+              <ul className="price-features">
+                {p.features.map((f, j) => <li key={j}>{f}</li>)}
+              </ul>
+              <a href="#contact" className="btn-primary" style={{display:'inline-flex', fontSize:'11px'}}>
+                Get Started ↗
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" className="contact-section">
+        <div className="contact-inner">
+          <div>
+            <div className="section-label fade-in">Contact</div>
+            <h2 className="contact-big fade-in">
+              Let's build<br />something <em>great.</em>
+            </h2>
+            <p className="fade-in" style={{fontSize:'14px', color:'var(--muted)', lineHeight:1.8}}>
+              Based in Hyderabad. I take on 2–3 projects per month.
+              WhatsApp is fastest — I usually reply within a few hours.
+            </p>
+          </div>
+          <div className="contact-links fade-in">
+            <a className="contact-link" href="https://wa.me/91XXXXXXXXXX">
+              <div>
+                <div className="cl-label">WhatsApp</div>
+                <div className="cl-value">+91 XXXXX XXXXX</div>
+              </div>
+              <div className="cl-arrow">↗</div>
+            </a>
+            <a className="contact-link" href="mailto:anudeep@email.com">
+              <div>
+                <div className="cl-label">Email</div>
+                <div className="cl-value">anudeep@email.com</div>
+              </div>
+              <div className="cl-arrow">↗</div>
+            </a>
+            <a className="contact-link" href="https://github.com/AnudeepNoris">
+              <div>
+                <div className="cl-label">GitHub</div>
+                <div className="cl-value">AnudeepNoris</div>
+              </div>
+              <div className="cl-arrow">↗</div>
+            </a>
+            <a className="contact-link" href="#">
+              <div>
+                <div className="cl-label">Location</div>
+                <div className="cl-value">Secunderabad, Hyderabad</div>
+              </div>
+              <div className="cl-arrow">↗</div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer>
+        <div className="footer-copy">
+          © 2026 <span>Anudeep Noris</span> · All rights reserved
+        </div>
+        <a href="#home" className="footer-back">↑ Back to top</a>
+      </footer>
+    </>
+  );
+}
