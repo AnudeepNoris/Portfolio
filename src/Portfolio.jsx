@@ -845,7 +845,29 @@ const pricing = [
 const marqueeItems = [
   "Restaurant Websites", "Retail Shops", "Clinics", "React Development",
   "Spring Boot APIs", "PostgreSQL", "Vercel Hosting", "Mobile First",
-  "Hyderabad Based", "Fast Delivery"
+  "Hyderabad Based", "Fast Delivery", "Custom Design", "2-Week Turnaround"
+];
+
+// WebKitchen Logo Component
+const WebKitchenLogo = () => (
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Fork */}
+    <path d="M8 6V20C8 21.1046 8.89543 22 10 22H11" stroke="#FFC857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M8 6H6C5.44772 6 5 6.44772 5 7C5 7.55228 5.44772 8 6 8" stroke="#FFC857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M14 6V20C14 21.1046 14.8954 22 16 22H17" stroke="#FFC857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M14 6H12C11.4477 6 11 6.44772 11 7C11 7.55228 11.4477 8 12 8" stroke="#FFC857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    {/* Spoon */}
+    <path d="M22 20C22 21.6569 20.6569 23 19 23C17.3431 23 16 21.6569 16 20V8" stroke="#FFC857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M21 6H25C25.5523 6 26 6.44772 26 7C26 7.55228 25.5523 8 25 8H21" stroke="#FFC857" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    {/* Web Element - </> */}
+    <text x="10" y="28" fontSize="10" fontWeight="bold" fill="#2F5A4F" fontFamily="monospace">&lt;/&gt;</text>
+  </svg>
+);
+
+const marqueeItemsp = [
+  "Restaurant Websites", "Retail Shops", "Clinics", "React Development",
+  "Spring Boot APIs", "PostgreSQL", "Vercel Hosting", "Mobile First",
+  "Hyderabad Based", "Fast Delivery", "Custom Design", "2-Week Turnaround"
 ];
 
 export default function Portfolio() {
@@ -880,7 +902,10 @@ export default function Portfolio() {
 
       {/* NAV */}
       <nav className={scrolled ? "scrolled" : ""}>
-        <a href="#" className="nav-logo">Web<span>Kitchen</span></a>
+        <a href="#" className="nav-logo" style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
+          <WebKitchenLogo />
+          Web<span>Kitchen</span>
+        </a>
         <ul className="nav-links">
           {["Services", "Work", "About", "Pricing", "Contact"].map(l => (
             <li key={l}><a href={`#${l.toLowerCase()}`}>{l}</a></li>
@@ -895,22 +920,21 @@ export default function Portfolio() {
       <section className="hero" id="home">
         <div className="hero-bg" />
         <div className="hero-line" />
-        <div className="hero-index">Hyderabad · Full Stack Developer</div>
+        <div className="hero-index">Hyderabad, India · Full Stack Developer · Est. 2024</div>
 
-        <div className="hero-tag">Available for projects</div>
+        <div className="hero-tag">⚡ Available for projects - Book Now</div>
 
         <h1 className="hero-title">
           <span className="line">
-            <span className="word">Your Business,</span>
+            <span className="word">Web Design That</span>
           </span>
           <span className="line">
-            <span className="word hero-italic">Online.</span>
+            <span className="word hero-italic">Converts.</span>
           </span>
         </h1>
 
         <p className="hero-sub">
-          I build fast, beautiful websites for local businesses in Hyderabad —
-          restaurants, shops, clinics. No bloated agencies. Direct, personal, delivered in 2 weeks.
+          I build fast, beautiful, conversion-focused websites for local restaurants, shops, and service businesses in Hyderabad. No cookie-cutter templates. Custom design, delivered in 2 weeks, built to bring you customers.
         </p>
 
         <div className="hero-actions">
@@ -933,7 +957,7 @@ export default function Portfolio() {
       {/* MARQUEE */}
       <div className="marquee-section">
         <div className="marquee-track">
-          {[...marqueeItems, ...marqueeItems].map((item, i) => (
+          {[...marqueeItemsp, ...marqueeItemsp].map((item, i) => (
             <div className="marquee-item" key={i}>
               <div className="marquee-dot" />
               {item}
@@ -944,9 +968,9 @@ export default function Portfolio() {
 
       {/* SERVICES */}
       <section id="services">
-        <div className="section-label fade-in">What I Do</div>
+        <div className="section-label fade-in">Why WebKitchen</div>
         <h2 className="section-title fade-in">
-          Built for <em>local</em><br />businesses
+          Websites <em>built</em><br />for local business
         </h2>
         <div className="services-grid fade-in">
           {services.map((s, i) => (
