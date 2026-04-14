@@ -983,10 +983,10 @@ export default function Portfolio() {
 
         <h1 className="hero-title">
           <span className="line">
-            <span className="word">Web Design for</span>
+            <span className="word">Stop Losing Customers to</span>
           </span>
           <span className="line">
-            <span className="word hero-italic">Local Businesses.</span>
+            <span className="word hero-italic">Businesses With Websites</span>
           </span>
         </h1>
 
