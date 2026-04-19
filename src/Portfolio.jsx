@@ -1076,7 +1076,7 @@ export default function Portfolio() {
               I'm Anudeep — a full-stack developer from <em>Hyderabad</em> with 4 years building large-scale software.
             </p>
             <p className="about-body fade-in">
-              I work on enterprise-grade applications at a government IT role — the kind of software that handles thousands of records daily and can't afford to break. That discipline is what I bring to every website I build.
+              I work on enterprise-grade applications — the kind of software that handles thousands of records daily and can't afford to break. That discipline is what I bring to every website I build.
               <br /><br />
               When I build your business website, you get the same attention to detail — fast, reliable, mobile-first, and built to last. No cookie-cutter templates. No disappearing after delivery.
             </p>
